@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashish Chakrala — Agentic AI Portfolio</title>
+<meta name="description" content="Production agentic AI systems built at Coverright: ARIA multi-agent copilot, My Day action cards, autonomous AI workflows, Medicare Buddy and the ARIA Command Center, and how they were planned, scoped and built.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --surface-2: #e9ecf1;
+    --ink: #141a24;
+    --ink-2: #47505f;
+    --ink-3: #7b8494;
+    --line: #dde1e8;
+    --accent: #3d4fd8;          /* ARIA indigo: the agent layer */
+    --accent-soft: #e7e9fc;
+    --buddy: #0f8a6a;           /* Medicare Buddy green */
+    --cards: #c24d2c;           /* My Day / action cards */
+    --flow: #b07812;            /* autonomous workflows */
+    --ops: #1678a8;             /* Command Center */
+    --ok: #2b7a4b;
+    --teal: #149a9a;            /* Command Center charts */
+    --bad: #d64545;
+    --warn: #b7791f;
+    --cc-side: #1f4d58;
+    --cc-side-ink: #dcecef;
+    --cc-side-on: rgba(255, 255, 255, 0.13);
+    --shadow: 0 1px 2px rgba(20, 26, 36, 0.05), 0 8px 24px rgba(20, 26, 36, 0.06);
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --maxw: 72rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --ink: #e9edf4; --ink-2: #aeb6c4; --ink-3: #7a8396;
+      --line: #262d3b; --accent: #8f9bff; --accent-soft: #1d2140; --buddy: #3fcf9f; --cards: #f08a66; --flow: #e3b04f;
+      --ops: #5bb8e6; --ok: #5fc287; --teal: #3cc4c4; --bad: #f07272; --warn: #e6b450;
+      --cc-side: #10292f; --cc-side-ink: #cfe3e6; --cc-side-on: rgba(255, 255, 255, 0.08);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --ink: #e9edf4; --ink-2: #aeb6c4; --ink-3: #7a8396;
+    --line: #262d3b; --accent: #8f9bff; --accent-soft: #1d2140; --buddy: #3fcf9f; --cards: #f08a66; --flow: #e3b04f;
+    --ops: #5bb8e6; --ok: #5fc287; --teal: #3cc4c4; --bad: #f07272; --warn: #e6b450;
+    --cc-side: #10292f; --cc-side-ink: #cfe3e6; --cc-side-on: rgba(255, 255, 255, 0.08);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--body); font-size: 1rem; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; padding-inline: 16px;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, h4, h5 { font-family: var(--display); text-wrap: balance; margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- top bar: name, then the section tabs ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 20; margin-inline: -16px; padding-inline: 16px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .wrap { display: flex; align-items: center; min-height: 3.6rem; }
+  .brand {
+    flex: none; font-family: var(--display); font-weight: 750; font-size: 1.02rem; white-space: nowrap; color: var(--ink);
+    text-decoration: none; padding-right: 1rem; margin-right: 0.75rem; border-right: 1px solid var(--line); line-height: 1.7rem;
+  }
+  .tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs.fade-r { -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); }
+  .tabs.fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
+  .tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+  .tabs a {
+    font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.02em; white-space: nowrap;
+    color: var(--ink-2); text-decoration: none; padding: 0.42rem 0.7rem; border-radius: 999px;
+  }
+  .tabs a:hover { background: var(--surface-2); }
+  .tabs a[aria-current="true"] { background: var(--ink); color: var(--bg); }
+  @media (max-width: 640px) {
+    html { scroll-padding-top: 6.4rem; }
+    .bar .wrap { flex-direction: column; align-items: stretch; padding-block: 0.5rem; gap: 0.35rem; }
+    .brand { border-right: 0; padding-right: 0; margin-right: 0; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 3.6rem 0 2.6rem; }
+  .eyebrow { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 1rem; }
+  .hero h1 { font-size: clamp(2.2rem, 5.4vw, 3.9rem); font-weight: 750; line-height: 1.03; letter-spacing: -0.03em; max-width: 19ch; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: clamp(1.06rem, 2vw, 1.22rem); color: var(--ink-2); max-width: 60ch; margin: 1.2rem 0 0; }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 2.2rem 0 0; }
+  @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.05rem; }
+  .kpi .n { font-family: var(--display); font-weight: 750; font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi .n small { font-size: 0.55em; color: var(--ink-3); font-weight: 650; margin-left: 0.1em; }
+  .kpi .l { font-size: 0.86rem; color: var(--ink-2); margin-top: 0.45rem; line-height: 1.4; }
+
+  /* ---------- sections ---------- */
+  section.sec { padding: 3.4rem 0; border-top: 1px solid var(--line); }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 1rem 2.5rem; align-items: end; margin-bottom: 1.8rem; }
+  @media (max-width: 860px) { .sec-head { grid-template-columns: 1fr; } }
+  .tag { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--track, var(--accent)); margin: 0 0 0.7rem; }
+  .tag::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--track, var(--accent)); }
+  .sec h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.08; }
+  .sec-intro { font-size: 1.04rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
+  .sec-intro b { color: var(--ink); font-weight: 600; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin: 0 0 1.8rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--track, var(--accent)); border-radius: 10px; }
+  .stat .n { font-family: var(--display); font-weight: 750; font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 0.8rem; color: var(--ink-3); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .grid, .grid.two { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.15rem 1.15rem 1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  .card h3 { font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .card p b { color: var(--ink); font-weight: 600; }
+  .card .trade { font-size: 0.86rem; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 0.55rem; margin-top: auto; }
+  .card .trade b { color: var(--ink-2); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: auto; padding-top: 0.4rem; }
+  .chip { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 0.16rem 0.45rem; }
+
+  /* ---------- user moment: a product "screen" ---------- */
+  .moment { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; margin-bottom: 1.4rem; }
+  @media (max-width: 900px) { .moment { grid-template-columns: 1fr; } }
+  .screen { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .screen .top { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--line); background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem; color: var(--ink-3); }
+  .screen .top i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--line); display: inline-block; }
+  .screen .body { padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .msg { max-width: 92%; padding: 0.6rem 0.8rem; border-radius: 12px; font-size: 0.92rem; line-height: 1.45; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  :root[data-theme="dark"] .msg.user { color: #0d1017; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .msg.user { color: #0d1017; } }
+  .msg.bot { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+  .done-line { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.55rem; font-family: var(--mono); font-size: 0.7rem; color: var(--ink-3); }
+  .done-line svg { width: 0.85rem; height: 0.85rem; flex: none; color: var(--ok); }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .mini-table th, .mini-table td { text-align: left; padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--line); }
+  .mini-table th { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+  .confirm { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; border: 1px dashed var(--line); border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.86rem; }
+  .btn { font: 600 0.8rem var(--body); border-radius: 8px; padding: 0.35rem 0.7rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .ac { border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  .ac .who { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .ac .who b { font-family: var(--display); font-size: 1.02rem; }
+  .pill { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.12rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--cards) 14%, transparent); color: var(--cards); }
+  .ac .ctx { font-size: 0.8rem; color: var(--ink-3); }
+  .ac .head { font-size: 0.98rem; font-weight: 600; line-height: 1.35; }
+  .ac .why { font-size: 0.85rem; color: var(--ink-2); }
+  .step { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.86rem; }
+  .box { flex: none; width: 1rem; height: 1rem; border-radius: 4px; border: 1.5px solid var(--ink-3); margin-top: 0.15rem; }
+  .box.on { background: var(--cards); border-color: var(--cards); position: relative; }
+  .box.on::after { content: ""; position: absolute; left: 0.28rem; top: 0.08rem; width: 0.28rem; height: 0.55rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .step small { display: block; color: var(--ink-3); font-size: 0.78rem; }
+  .ring { font-family: var(--mono); font-size: 0.64rem; color: var(--ok); margin-left: auto; white-space: nowrap; }
+
+  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+  .points li { padding-left: 1.2rem; position: relative; color: var(--ink-2); }
+  .points li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 0.45rem; height: 0.45rem; border-radius: 2px; background: var(--track, var(--accent)); }
+  .points b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Command Center demo ---------- */
+  .cc { margin-bottom: 1.4rem; }
+  .cc-app { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); }
+  .cc-side { background: var(--cc-side); color: var(--cc-side-ink); padding: 0.9rem 0.55rem; display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.82rem; }
+  .cc-logo { display: flex; gap: 0.55rem; align-items: center; padding: 0 0.35rem 0.85rem; }
+  .cc-logo span { width: 1.75rem; height: 1.75rem; border-radius: 7px; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; font-family: var(--display); }
+  .cc-logo b { display: block; line-height: 1.1; color: #fff; }
+  :root[data-theme="dark"] .cc-logo b { color: var(--cc-side-ink); }
+  .cc-logo small { display: block; font-size: 0.68rem; opacity: 0.75; line-height: 1.2; }
+  .cc-nav { display: flex; flex-direction: column; gap: 0.12rem; }
+  .cc-nav span { display: flex; justify-content: space-between; align-items: center; padding: 0.42rem 0.55rem; border-radius: 7px; }
+  .cc-nav span.on { background: var(--cc-side-on); font-weight: 600; }
+  .cc-nav em { font-style: normal; font-size: 0.62rem; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 0 0.42rem; }
+  .cc-main { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.75rem; background: var(--bg); min-width: 0; }
+  .cc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .cc-head h4 { font-size: 1.08rem; margin-right: auto; }
+  .cc-range { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-family: var(--mono); font-size: 0.7rem; background: var(--surface); }
+  .cc-range span { padding: 0.18rem 0.55rem; color: var(--ink-3); }
+  .cc-range span.on { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+  .cc-live { font-size: 0.74rem; color: var(--ink-3); display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .cc-live i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); animation: cc-pulse 2s infinite; }
+  @keyframes cc-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .cc-env { font: 600 0.64rem var(--mono); background: var(--accent); color: #fff; padding: 0.16rem 0.45rem; border-radius: 5px; letter-spacing: 0.06em; }
+  :root[data-theme="dark"] .cc-env { color: #0d1017; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cc-env { color: #0d1017; } :root:not([data-theme="light"]) .cc-logo b { color: var(--cc-side-ink); } }
+  .cc-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+  .cc-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.65rem 0.7rem 0.55rem; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .cc-k { font: 500 0.6rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+  .cc-tile .v { font: 750 1.32rem var(--display); font-variant-numeric: tabular-nums; line-height: 1.15; letter-spacing: -0.01em; }
+  .cc-tile svg { width: 100%; height: 24px; display: block; }
+  .cc-tile .s { font-size: 0.68rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp-teal { color: var(--teal); } .sp-bad { color: var(--bad); } .sp-accent { color: var(--accent); } .sp-ok { color: var(--ok); }
+  .cc-row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0.6rem; }
+  .cc-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem; min-width: 0; }
+  .cc-panel .big { font: 650 0.95rem var(--body); margin: 0.1rem 0 0.55rem; font-variant-numeric: tabular-nums; }
+  .cc-legend { display: flex; gap: 0.8rem; font-size: 0.7rem; color: var(--ink-3); float: right; }
+  .cc-legend span::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: -0.05rem; background: var(--teal); }
+  .cc-legend span.f::before { background: var(--bad); }
+  .cc-plot { position: relative; padding-left: 2.2rem; }
+  .cc-plot svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  .cc-plot .y { position: absolute; left: 0; font: 0.62rem var(--mono); color: var(--ink-3); transform: translateY(-50%); }
+  .cc-plot .grid-l { stroke: var(--line); stroke-width: 1; }
+  .cc-plot .axis { stroke: var(--ink-3); stroke-width: 1; }
+  .cc-plot .okb { fill: var(--teal); }
+  .cc-plot .okb.now { fill: color-mix(in srgb, var(--teal) 70%, var(--ink)); }
+  .cc-plot .badb { fill: var(--bad); }
+  .cc-x { display: flex; justify-content: space-between; padding-left: 2.2rem; margin-top: 0.3rem; font: 0.62rem var(--mono); color: var(--ink-3); }
+  .cc-bars { display: flex; flex-direction: column; gap: 0.42rem; margin: 0.35rem 0 0.8rem; }
+  .cc-bars:last-child { margin-bottom: 0; }
+  .cc-bar { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 3.6rem; gap: 0.55rem; align-items: center; font-size: 0.72rem; }
+  .cc-bar code { font-family: var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-bar .t { height: 0.42rem; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .cc-bar .t i { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+  .cc-bar .t i.pro { background: var(--accent); }
+  .cc-bar b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .cc-fleet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.55rem; }
+  .cc-agent { border: 1px solid var(--line); border-radius: 9px; padding: 0.6rem 0.65rem; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .cc-agent .nm { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; font: 600 0.8rem var(--mono); }
+  .cc-agent .d { font-size: 0.7rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-agent svg { width: 100%; height: 22px; display: block; }
+  .cc-agent .m { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 0.62rem; color: var(--ink-3); }
+  .cc-agent .m b { display: block; font-size: 0.8rem; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .cc-agent .m b.e { color: var(--bad); }
+  .st { font: 600 0.58rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.1rem 0.42rem; border-radius: 999px; white-space: nowrap; }
+  .st::before { content: "● "; }
+  .st.active { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .st.idle { color: var(--ink-3); background: var(--surface-2); }
+  .st.degraded { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+  .st.faulted { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .cc-scroll { overflow-x: auto; margin-top: 0.35rem; }
+  .cc-runs { width: 100%; border-collapse: collapse; font-size: 0.74rem; min-width: 30rem; }
+  .cc-runs th { text-align: left; font: 500 0.6rem var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--line); }
+  .cc-runs td { padding: 0.36rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+  .cc-runs td code { font-family: var(--mono); font-weight: 600; }
+  .cc-runs td small { display: block; color: var(--ink-3); font-size: 0.66rem; }
+  .cc-runs tr.fresh td { animation: cc-in 1.6s ease-out; }
+  @keyframes cc-in { from { background: color-mix(in srgb, var(--teal) 16%, transparent); } to { background: transparent; } }
+  .cc-wf { display: flex; flex-direction: column; gap: 0.32rem; margin-top: 0.5rem; }
+  .cc-span { display: grid; grid-template-columns: 8.6rem minmax(0, 1fr); gap: 0.5rem; align-items: center; font-size: 0.68rem; }
+  .cc-span code { font-family: var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-span .lane { position: relative; height: 0.7rem; background: var(--surface-2); border-radius: 3px; }
+  .cc-span .lane i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--teal); }
+  .cc-span .lane i.model { background: var(--accent); }
+  .cc-span .lane i.check { background: var(--ok); }
+  .cc-wf-axis { display: flex; justify-content: space-between; padding-left: 9.1rem; font: 0.6rem var(--mono); color: var(--ink-3); }
+  @media (max-width: 1040px) { .cc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cc-row { grid-template-columns: 1fr; } }
+  @media (max-width: 780px) { .cc-app { grid-template-columns: 1fr; } .cc-side { display: none; } .cc-fleet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .cc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cc-fleet { grid-template-columns: 1fr; } .cc-bar { grid-template-columns: 6rem minmax(0, 1fr) 3.4rem; } }
+  @media (prefers-reduced-motion: reduce) { .cc-live i { animation: none; } .cc-runs tr.fresh td { animation: none; } }
+
+  /* ---------- architecture ---------- */
+  .subh { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; margin: 2.6rem 0 0.4rem; }
+  .subh:first-of-type { margin-top: 0; }
+  .subp { color: var(--ink-2); margin: 0 0 1.2rem; max-width: 64ch; }
+
+  .process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 1000px) { .process { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .process { grid-template-columns: 1fr; } }
+  .process li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.05rem 1.05rem 0.95rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .process .k { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .process h4 { font-size: 1.05rem; font-weight: 650; }
+  .process p { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
+  .process .out { margin-top: auto; font-size: 0.8rem; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 0.5rem; }
+  .process .out b { color: var(--ink-2); font-weight: 600; }
+
+  .example { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .example .ex-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.2rem; padding: 0.9rem 1.15rem; border-bottom: 1px solid var(--line); }
+  .example .ex-row:last-child { border-bottom: 0; }
+  .example .ex-k { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding-top: 0.2rem; }
+  .example p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .example p b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) { .example .ex-row { grid-template-columns: 1fr; gap: 0.3rem; } }
+  .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 760px) { .spec { grid-template-columns: 1fr; } }
+  .spec > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  .spec h4 { font-size: 1rem; font-weight: 650; margin-bottom: 0.5rem; }
+  .spec ul { margin: 0; padding-left: 1.1rem; color: var(--ink-2); font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.3rem; }
+
+  .arch { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem; overflow-x: auto; }
+  .arch svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .arch text { font-family: var(--body); fill: var(--ink); }
+  .arch .t-mono { font-family: var(--mono); fill: var(--ink-3); font-size: 11px; }
+  .arch .lane { fill: var(--surface-2); }
+  .arch .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .arch .node.brain { stroke: var(--accent); stroke-width: 1.6; fill: var(--accent-soft); }
+  .arch .edge { stroke: var(--ink-3); stroke-width: 1.3; fill: none; }
+  .arch .edge.hot { stroke: var(--accent); }
+
+  .layers { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-top: 1rem; overflow: hidden; }
+  .layer { display: grid; grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 0.7fr); gap: 1.2rem; padding: 0.95rem 1.15rem; border-bottom: 1px solid var(--line); align-items: start; }
+  .layer:last-child { border-bottom: 0; }
+  .layer h4 { font-size: 1rem; font-weight: 650; }
+  .layer p { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+  .layer .chips { margin: 0; padding: 0; }
+  @media (max-width: 860px) { .layer { grid-template-columns: 1fr; gap: 0.4rem; } }
+
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.6rem; }
+  @media (max-width: 760px) { .flow { grid-template-columns: 1fr; } }
+  .flow li { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+  .flow .dot { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 600 0.78rem var(--mono); display: grid; place-items: center; }
+  .flow h4 { font-size: 0.98rem; font-weight: 650; margin-top: 0.2rem; }
+  .flow p { margin: 0.15rem 0 0; color: var(--ink-2); font-size: 0.92rem; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .stack span { font-family: var(--mono); font-size: 0.76rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.6rem; color: var(--ink-2); }
+
+  footer { padding: 2.4rem 0 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  footer b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">Ashish Chakrala</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#top">Overview</a>
+      <a href="#copilot">ARIA Copilot</a>
+      <a href="#cards">My Day cards</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#buddy">Medicare Buddy</a>
+      <a href="#ops">Command Center</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quality">Quality</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="hero" id="top">
+  <p class="eyebrow">Coverright · Full Stack &amp; Applied AI Engineer · February 2026 – present</p>
+  <h1>Agentic AI that a whole <em>sales floor</em> works in, every day.</h1>
+  <p class="lede">I design and ship production AI systems end to end: a <b>multi-agent copilot</b> that answers and acts across the CRM, <b>autonomous workflows</b> that react to every call, text and email, a <b>consumer plan advisor</b> over thousands of Medicare plans, and the <b>control plane</b> that traces, prices and switches all of it. From sitting with the users to the database, the agents, the APIs and the screen.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n num">8</div><div class="l">specialist agents under one orchestrator, live in production</div></div>
+    <div class="kpi"><div class="n num">~2,000</div><div class="l">AI action cards a day for ~50 sales agents</div></div>
+    <div class="kpi"><div class="n num">4,800<small>+</small></div><div class="l">Medicare plans answered by a 15-tool agent over 961K chunks</div></div>
+    <div class="kpi"><div class="n num">99.8<small>%</small></div><div class="l">AI coverage at ~$0.0015 per run, ~12,600 runs in 5 days</div></div>
+  </div>
+</section>
+
+<!-- ================= ARIA COPILOT ================= -->
+<section class="sec" id="copilot" style="--track: var(--accent)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Product · ARIA Copilot</p>
+      <h2>One chat that finds any client, reads any call, updates the record and books the meeting</h2>
+    </div>
+    <p class="sec-intro">For a sales agent, ARIA is a colleague in the side panel. Ask in plain English and it does the work: it looks up clients with complex filters, reads call transcripts, answers Medicare plan questions, updates statuses and dates, and schedules meetings — <b>always asking before it writes</b>.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n num">8</div><div class="l">specialist agents</div></div>
+    <div class="stat"><div class="n num">20+</div><div class="l">scoped tools over gRPC</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">writes without a confirm</div></div>
+    <div class="stat"><div class="n num">2</div><div class="l">permission scopes: agent, manager</div></div>
+  </div>
+
+  <div class="moment">
+    <div class="screen" aria-label="Example ARIA conversation">
+      <div class="top"><i></i><i></i><i></i>&nbsp; ARIA · side panel · illustrative example</div>
+      <div class="body">
+        <div class="msg user">Which of my SQLs turn 65 this month and haven't heard from us in 2 weeks?</div>
+        <div class="msg bot">7 clients. Two had calls last month that ended with "send me the Plan G quote".
+          <table class="mini-table" style="margin-top:0.5rem">
+            <thead><tr><th>Client</th><th>65 on</th><th>Last contact</th></tr></thead>
+            <tbody><tr><td>M. Alvarez</td><td class="num">Dec 18</td><td>19 days</td></tr><tr><td>R. Chen</td><td class="num">Dec 22</td><td>24 days</td></tr><tr><td colspan="3" style="color:var(--ink-3)">+5 more · View all</td></tr></tbody>
+          </table>
+          <div class="done-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>3 of 3 steps done</div>
+        </div>
+        <div class="msg user">Move Alvarez to Follow Up and book her Thursday afternoon.</div>
+        <div class="msg bot">Thursday at 2:30 PM is open for both of you. This is what I'll change:
+          <div class="done-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>4 of 4 steps done · waiting for you</div>
+        </div>
+        <div class="confirm"><span>Status → Follow Up · next contact Thu · invite 2:30 PM</span><span><button class="btn" type="button">Cancel</button> <button class="btn primary" type="button">Confirm</button></span></div>
+      </div>
+    </div>
+    <ul class="points">
+      <li><b>Real delegation, not one big prompt.</b> A Gemini 2.5 Pro orchestrator breaks the request down and hands each piece to the right specialist — client search, client record, calls, notes, calendar, Medicare plans, day plan, pre-call brief — then composes one answer.</li>
+      <li><b>Exact data, every time.</b> The model decides what to do; the system supplies the ids, emails and records it acts on, so it can't invent a client or invite the wrong person.</li>
+      <li><b>Remembers the conversation.</b> "Do the same for him" works: ARIA keeps track of the clients, calls and meetings it showed and resolves them on the next turn.</li>
+      <li><b>Answers you can act on.</b> Tables, cards, charts and email drafts render straight into the CRM, and every client row opens the record in one click.</li>
+      <li><b>Safe by role.</b> Agents see their own book; managers can ask across the team and find a common time for several people.</li>
+    </ul>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h3>Multi-agent orchestration</h3>
+      <p>An orchestrator over a registry of scoped agents with a <b>strict hand-off contract</b>: every delegation carries the resolved ids its tools need, and a specialist that needs a value gets it resolved and re-sent instead of bouncing the question to the user.</p>
+      <div class="chips"><span class="chip">Gemini 2.5 Pro</span><span class="chip">function calling</span><span class="chip">agent registry</span></div>
+    </article>
+    <article class="card">
+      <h3>Verified before it answers</h3>
+      <p>A self-check pass compares each answer with the tool data before it ships, a force-finish guarantees a reply instead of an empty turn, and business rules (date and status rules, attendee emails) are <b>enforced in code at propose time</b>, never left to the prompt.</p>
+      <div class="chips"><span class="chip">self-verification</span><span class="chip">guardrails</span><span class="chip">grounding</span></div>
+    </article>
+    <article class="card">
+      <h3>A protocol the frontend just renders</h3>
+      <p>Replies are typed blocks with server-supplied columns and actions, so new agent capabilities reach the screen <b>without frontend changes</b>; writes are a single confirm card executed through backend APIs with a one-use, time-limited token.</p>
+      <div class="chips"><span class="chip">GraphQL</span><span class="chip">WebSockets</span><span class="chip">Kotlin · gRPC</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= MY DAY CARDS ================= -->
+<section class="sec" id="cards" style="--track: var(--cards)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Product · My Day action cards</p>
+      <h2>Every client who needs something today, as one card with the work already prepared</h2>
+    </div>
+    <p class="sec-intro">The agent's job is to talk to clients; everything else should be one tap. Each morning — and live through the day — every agent gets <b>one card per client</b>: why this client, why now, and every to-do already drafted. They untick what they don't want and press Approve.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n num">~2,000</div><div class="l">cards built a day</div></div>
+    <div class="stat"><div class="n num">~50</div><div class="l">agents served</div></div>
+    <div class="stat"><div class="n num">99.8%</div><div class="l">cards with an AI "why now"</div></div>
+    <div class="stat"><div class="n num">~$0.0015</div><div class="l">per AI context</div></div>
+    <div class="stat"><div class="n num">~8 s</div><div class="l">median to write it</div></div>
+  </div>
+
+  <div class="moment">
+    <div class="screen" aria-label="Example action card">
+      <div class="top"><i></i><i></i><i></i>&nbsp; My Day · Client requests · illustrative example</div>
+      <div class="body">
+        <div class="ac">
+          <div class="who"><b>Linda Park</b><span class="pill">Client request</span></div>
+          <div class="ctx">SQL · texted 11:42 AM · next contact today</div>
+          <div class="head">Reply to Linda's text and call her this afternoon</div>
+          <div class="why">She asked if her cardiologist is in network for the plan you discussed Tuesday; you promised the drug cost comparison on that call.</div>
+          <div class="step"><span class="box on"></span><span>Text Linda back<small>"Hi Linda, I'm checking that now and will call you at 3 with the answer."</small></span><span class="ring">+1 Reconnect</span></div>
+          <div class="step"><span class="box on"></span><span>Email the drug cost comparison<small>Opens the email window with the draft</small></span><span class="ring">+1 Admin</span></div>
+          <div class="step"><span class="box"></span><span>Move next contact to Thursday</span></div>
+          <div class="confirm"><span>2 steps ticked</span><span><button class="btn" type="button">Snooze</button> <button class="btn primary" type="button">Approve</button></span></div>
+        </div>
+      </div>
+    </div>
+    <ul class="points">
+      <li><b>Built from rules and AI together.</b> Deterministic rules decide what's due (missed calls, texts and emails awaiting a reply, overdue follow-ups, open paperwork); AI writes the reason and the drafts.</li>
+      <li><b>One message, one card.</b> Households that share a phone number never get two replies, and a "STOP" on that number stops texts for everyone on it.</li>
+      <li><b>Checked at Approve.</b> Each step carries what it was built on; if the client changed since the card was shown, nothing runs and the agent sees what changed.</li>
+      <li><b>Live.</b> Cards update by push as calls end, texts arrive and steps get done elsewhere — no refresh button.</li>
+    </ul>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h3>Designed with the sales floor</h3>
+      <p>Specs came from studying a month of real calls, texts and emails across <b>36 agents and 42 CSRs</b>, then locking every rule with leadership: automate when the data is certain, one tap when it isn't, ask only when the system can't know.</p>
+      <div class="chips"><span class="chip">user research</span><span class="chip">product specs</span></div>
+    </article>
+    <article class="card">
+      <h3>Context the agent can trust</h3>
+      <p>The AI "why now" is written from the card's own facts — the client's words, the call, who made it, the latest activity — and passed through validators that <b>drop anything ungrounded</b> instead of repairing it, falling back to a rule-built line.</p>
+      <div class="chips"><span class="chip">Gemini 2.5 Flash</span><span class="chip">validators</span><span class="chip">fallbacks</span></div>
+    </article>
+    <article class="card">
+      <h3>Event-driven, not polled</h3>
+      <p>Every change raises a debounced, per-agent refresh that rebuilds only that agent's cards and pushes them over GraphQL subscriptions; idle screens cost the database nothing.</p>
+      <div class="chips"><span class="chip">Kotlin · Spring</span><span class="chip">PostgreSQL</span><span class="chip">RabbitMQ</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= AUTONOMOUS WORKFLOWS ================= -->
+<section class="sec" id="workflows" style="--track: var(--flow)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Platform · Autonomous AI workflows</p>
+      <h2>Agents that work in the background on every call, text and email</h2>
+    </div>
+    <p class="sec-intro">Most of the AI never shows up as a chat. <b>Nine background workflows</b> react to events as they happen and leave the result ready for the agent: a drafted reply, a proposed status, a closed task, a ranked day.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n num">9</div><div class="l">background AI workflows</div></div>
+    <div class="stat"><div class="n">every</div><div class="l">event tracked to an outcome</div></div>
+    <div class="stat"><div class="n num">1,969</div><div class="l">stale leads triaged in one pass</div></div>
+    <div class="stat"><div class="n num">74%</div><div class="l">faster day plans (9.5 → 2.5 min)</div></div>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h3>Today's Plan</h3>
+      <p>An agent that reads the calendar, the client pipeline and each candidate's history, then <b>ranks and sequences the day</b> around fixed meetings — nightly for every agent and on demand, with live progress streamed to the screen.</p>
+      <div class="chips"><span class="chip">tool-loop agent</span><span class="chip">priority queues</span></div>
+    </article>
+    <article class="card">
+      <h3>AI Pre-Brief</h3>
+      <p>Before a call, an agent reads the full client record and <b>every past transcript</b> and returns a playbook: the goal, what to act on first, rapport notes, risks and how to run the call — or says "not enough to go on" instead of inventing it.</p>
+      <div class="chips"><span class="chip">long-context reasoning</span><span class="chip">abstention</span></div>
+    </article>
+    <article class="card">
+      <h3>Text &amp; email reader</h3>
+      <p>Reads each inbound message in its thread, decides whether it <b>needs a reply</b>, drafts one in the agent's voice, and turns a "STOP" into an opt-out question instead of another text.</p>
+      <div class="chips"><span class="chip">intent classification</span><span class="chip">reply drafting</span></div>
+    </article>
+    <article class="card">
+      <h3>Post-call decisions</h3>
+      <p>After each conversation, proposes the next status, follow-up and close date with <b>speaker-attributed quotes</b> as evidence; run in shadow against what agents actually did before it ever reached them.</p>
+      <div class="chips"><span class="chip">evidence grounding</span><span class="chip">shadow evaluation</span></div>
+    </article>
+    <article class="card">
+      <h3>Tasks that close themselves</h3>
+      <p>When an agent emails or texts a client, a verifier checks whether it delivers a promise from an earlier call and <b>closes the task</b> — or tells the agent exactly which part was missed. Every automatic change has Undo.</p>
+      <div class="chips"><span class="chip">LLM verifier</span><span class="chip">human-in-the-loop</span></div>
+    </article>
+    <article class="card">
+      <h3>One-tap outreach</h3>
+      <p>A morning heads-up checklist, running-late and good-call texts, touchpoints and replies — drafted from the day's facts and sent from the agent's own number or Gmail, never to a Do Not Text client, a shared number's wrong person, or outside the client's daytime.</p>
+      <div class="chips"><span class="chip">send guards</span><span class="chip">Aircall · Gmail</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= MEDICARE BUDDY ================= -->
+<section class="sec" id="buddy" style="--track: var(--buddy)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Product · Medicare Buddy</p>
+      <h2>A real-time plan advisor for consumers, grounded in thousands of plans</h2>
+    </div>
+    <p class="sec-intro">On the consumer site, shoppers ask anything about the plans on their screen — premiums, drug costs, coverage rules, how three plans compare — and get a <b>grounded, compliant answer in seconds</b>. Inside the CRM, the same engine answers agents as ARIA's Medicare specialist.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n num">4,800+</div><div class="l">plans covered</div></div>
+    <div class="stat"><div class="n num">961K</div><div class="l">document chunks in pgvector</div></div>
+    <div class="stat"><div class="n num">15</div><div class="l">scoped tools, one agent</div></div>
+    <div class="stat"><div class="n num">3</div><div class="l">plan types: MA, Medigap, Part D</div></div>
+    <div class="stat"><div class="n num">7</div><div class="l">AI-reasoned fields per plan card</div></div>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h3>One agent, the right tool each turn</h3>
+      <p>A single Gemini tool-calling agent chooses per question between <b>structured SQL, vector search and recommendation context</b>, with plan-type tools for MA, Medigap (live premium quotes) and Part D, and can only ever see plans that are on the shopper's screen.</p>
+      <div class="chips"><span class="chip">function calling</span><span class="chip">scope enforcement</span></div>
+    </article>
+    <article class="card">
+      <h3>Production RAG</h3>
+      <p>Vertex AI embeddings over 961K chunks, async cross-encoder reranking off the event loop, and a <b>semantic cache</b> that serves reworded repeats from one stored answer — one query embedding reused for cache and retrieval.</p>
+      <div class="chips"><span class="chip">pgvector</span><span class="chip">reranking</span><span class="chip">semantic cache</span></div>
+    </article>
+    <article class="card">
+      <h3>Grounded and compliant</h3>
+      <p>A second model pass checks every answer is grounded in tool results, compliance rules block guarantees and eligibility promises, and the agent asks structured clarifying questions that render as buttons. In ARIA it runs behind a versioned contract: <b>relay verbatim, invent nothing</b>.</p>
+      <div class="chips"><span class="chip">grounding check</span><span class="chip">compliance</span><span class="chip">WebSocket streaming</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= COMMAND CENTER ================= -->
+<section class="sec" id="ops" style="--track: var(--ops)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Product · ARIA Command Center</p>
+      <h2>A control plane for the agent fleet: see every run, price it, switch it off</h2>
+    </div>
+    <p class="sec-intro">For the people who run the AI, the Command Center answers <b>what ran, what it cost, what broke and whose fault it was</b> — and lets an operator pause a misbehaving workflow and replay its backlog later, without a deploy.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n num">1 + 8 + 9</div><div class="l">orchestrator, agents, workflows observed</div></div>
+    <div class="stat"><div class="n">per run</div><div class="l">tokens and cost by agent and model</div></div>
+    <div class="stat"><div class="n">span-level</div><div class="l">trace waterfall per run</div></div>
+    <div class="stat"><div class="n">audited</div><div class="l">on/off flags with park &amp; replay</div></div>
+  </div>
+
+  <div class="screen cc" id="cc" aria-label="Example Command Center overview with demo data">
+    <div class="top"><i></i><i></i><i></i>&nbsp; ARIA Command Center · overview · illustrative example, demo data</div>
+    <div class="cc-app">
+      <aside class="cc-side" aria-hidden="true">
+        <div class="cc-logo"><span>A</span><div><b>ARIA</b><small>Command Center</small></div></div>
+        <div class="cc-nav">
+          <span class="on">Overview</span>
+          <span>Agents <em>9</em></span>
+          <span>Workflows <em>9</em></span>
+          <span>Runs</span>
+          <span>Dependencies</span>
+          <span>Flags</span>
+          <span>Docs</span>
+        </div>
+      </aside>
+      <div class="cc-main">
+        <div class="cc-head">
+          <h4>Overview</h4>
+          <span class="cc-range"><span>30m</span><span class="on">24h</span><span>7d</span></span>
+          <span class="cc-live"><i></i>Live · as of <span id="cc-clock" class="num">10:05:57 AM</span></span>
+          <span class="cc-env">PROD</span>
+        </div>
+
+        <div class="cc-kpis">
+          <div class="cc-tile"><p class="cc-k">Cost · 24h</p><div class="v" id="cc-cost">$48.01</div><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sp-teal" data-spark="cost"></svg><div class="s">every call priced</div></div>
+          <div class="cc-tile"><p class="cc-k">Runs · 24h</p><div class="v" id="cc-runs">12,000</div><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sp-teal" data-spark="runs"></svg><div class="s">across 9 of 9 workflows</div></div>
+          <div class="cc-tile"><p class="cc-k">Error rate</p><div class="v" id="cc-err">0.6%</div><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sp-bad" data-spark="faults"></svg><div class="s" id="cc-err-s">mostly theirs-side</div></div>
+          <div class="cc-tile"><p class="cc-k">Run latency p95</p><div class="v">7.8 s</div><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sp-accent" data-spark="latency"></svg><div class="s">median 3.9 s · max 41 s</div></div>
+          <div class="cc-tile"><p class="cc-k">Fleet</p><div class="v">3 pods</div><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="sp-ok" data-spark="cpu"></svg><div class="s">healthy · 0 restarts</div></div>
+        </div>
+
+        <div class="cc-row">
+          <div class="cc-panel">
+            <div class="cc-legend"><span>ok</span><span class="f">faulted</span></div>
+            <p class="cc-k">Throughput · runs per hour</p>
+            <div class="big" id="cc-tp-total">12,000 runs · 70 faulted</div>
+            <div class="cc-plot">
+              <span class="y" style="top:0">1.2k</span><span class="y" style="top:33.33%">800</span><span class="y" style="top:66.67%">400</span><span class="y" style="top:100%">0</span>
+              <svg id="cc-tp" viewBox="0 0 240 100" preserveAspectRatio="none" role="img" aria-label="Runs per hour over the last 24 hours, with a workday curve and a nightly batch peak"></svg>
+            </div>
+            <div class="cc-x"><span>−24h</span><span>−18h</span><span>−12h</span><span>−6h</span><span>now</span></div>
+          </div>
+          <div class="cc-panel">
+            <p class="cc-k">Cost by model</p>
+            <div class="cc-bars" id="cc-models"></div>
+            <p class="cc-k">Cost by agent</p>
+            <div class="cc-bars" id="cc-agents-cost"></div>
+          </div>
+        </div>
+
+        <div class="cc-panel">
+          <p class="cc-k">Agent fleet · orchestrator + 8 specialists</p>
+          <div class="cc-fleet" id="cc-fleet"></div>
+        </div>
+
+        <div class="cc-row">
+          <div class="cc-panel">
+            <p class="cc-k">Recent runs · live</p>
+            <div class="cc-scroll">
+              <table class="cc-runs">
+                <thead><tr><th>Time</th><th>Workflow</th><th>Status</th><th>Duration</th><th>Tokens</th><th>Cost</th></tr></thead>
+                <tbody id="cc-runs-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="cc-panel">
+            <p class="cc-k">Trace · aria · one chat turn · 9.8 s</p>
+            <div class="cc-wf">
+              <div class="cc-span"><code>orchestrator.plan</code><span class="lane"><i class="model" style="left:0%;width:16%"></i></span></div>
+              <div class="cc-span"><code>client_search.query</code><span class="lane"><i style="left:16%;width:9%"></i></span></div>
+              <div class="cc-span"><code>call.transcripts</code><span class="lane"><i style="left:17%;width:23%"></i></span></div>
+              <div class="cc-span"><code>calendar.free_slots</code><span class="lane"><i style="left:26%;width:9%"></i></span></div>
+              <div class="cc-span"><code>orchestrator.compose</code><span class="lane"><i class="model" style="left:41%;width:40%"></i></span></div>
+              <div class="cc-span"><code>self_check</code><span class="lane"><i class="check" style="left:81%;width:19%"></i></span></div>
+            </div>
+            <div class="cc-wf-axis"><span>0 s</span><span>5 s</span><span>9.8 s</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h3>LLM observability</h3>
+      <p>Every model call, tool call and hand-off is recorded as a span: latency, tokens in and out, model, status and error type — rolled up into <b>cost per agent, per workflow and per day</b>, and a waterfall for any single run.</p>
+      <div class="chips"><span class="chip">tracing</span><span class="chip">cost tracking</span><span class="chip">PostgreSQL</span></div>
+    </article>
+    <article class="card">
+      <h3>Dependency health with blame</h3>
+      <p>Health for each dependency the agents rely on, with <b>"ours vs theirs" fault attribution</b>, so an outage at a model provider or a partner service is told apart from a bug in our code at a glance.</p>
+      <div class="chips"><span class="chip">FastAPI</span><span class="chip">Keycloak OIDC + PKCE</span></div>
+    </article>
+    <article class="card">
+      <h3>Operator controls</h3>
+      <p>Per-agent and per-workflow switches with an operator reason and audit log; switched-off background work is <b>parked, not dropped</b>, and replays when the workflow comes back. Enforced by the agents themselves at run time.</p>
+      <div class="chips"><span class="chip">feature flags</span><span class="chip">audit log</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section class="sec" id="architecture" style="--track: var(--accent)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Architecture · how it gets built</p>
+      <h2>From a problem on the sales floor to a system in production</h2>
+    </div>
+    <p class="sec-intro">Every product on this page went the same way: <b>understand the work, cut the scope, agree the contracts, then build the backend, the AI and the screen</b> on one shared platform. This is the path, a worked example of it, and the pieces it runs on.</p>
+  </div>
+
+  <h3 class="subh">The delivery path</h3>
+  <p class="subp">The same eight steps for a two-day fix or a multi-month product. Each one ends with something concrete the next step builds on.</p>
+  <ol class="process">
+    <li>
+      <span class="k">01 · Discover</span>
+      <h4>Map the real work</h4>
+      <p>Follow the workflow end to end: who does what, in which tool, and where the time goes. Pull the raw records behind it — calls, texts, emails, CRM history — and put a number on each problem before naming a fix.</p>
+      <div class="out"><b>Output:</b> a problem list ranked by how often it happens and what it costs the user</div>
+    </li>
+    <li>
+      <span class="k">02 · Scope</span>
+      <h4>Cut to what changes the day</h4>
+      <p>Pick the smallest version that changes the user's day. Write the rules in plain language with real examples, mark what's in, what's out and what waits, and get sign-off before any code.</p>
+      <div class="out"><b>Output:</b> a locked spec with acceptance cases taken from real records</div>
+    </li>
+    <li>
+      <span class="k">03 · Design</span>
+      <h4>Data and contracts first</h4>
+      <p>Tables, keys and migrations; the events that move work along; the GraphQL types, gRPC tool definitions and event payloads; and the exact line where deterministic code ends and the model begins.</p>
+      <div class="out"><b>Output:</b> contracts every layer is built against</div>
+    </li>
+    <li>
+      <span class="k">04 · Backend</span>
+      <h4>Services that own the record</h4>
+      <p>One service per record enforces its rules for every caller — a person, ARIA or an automation. APIs, webhooks, jobs and the SQL behind them, with the SQL tested against a real PostgreSQL, not mocks.</p>
+      <div class="out"><b>Output:</b> APIs, events and jobs, each behind a switch</div>
+    </li>
+    <li>
+      <span class="k">05 · AI layer</span>
+      <h4>Agents with narrow tools</h4>
+      <p>Agents, tools and prompts in the Python service. Each tool is scoped to exactly the data it needs; model output is structured, parsed and validated at the boundary; every model step has a rule-built fallback.</p>
+      <div class="out"><b>Output:</b> a model step with a defined input, output, fallback and price</div>
+    </li>
+    <li>
+      <span class="k">06 · Frontend</span>
+      <h4>Screens on the contract</h4>
+      <p>React screens built on the agreed types. The server sends ready-to-draw blocks and live updates over subscriptions, so most new behavior needs no new UI. Checked against the design with screenshots.</p>
+      <div class="out"><b>Output:</b> the screen the user actually works in</div>
+    </li>
+    <li>
+      <span class="k">07 · Ship</span>
+      <h4>Release by config</h4>
+      <p>CI builds and tests the images, database migrations run on deploy, and GitOps promotes the same image from staging to production. New behavior goes live by a config switch with its default in code.</p>
+      <div class="out"><b>Output:</b> a release that turns off without a redeploy</div>
+    </li>
+    <li>
+      <span class="k">08 · Measure</span>
+      <h4>Close the loop</h4>
+      <p>Structured logs for every decision and a trace for every AI run show what's used, what's skipped and why. The first week's numbers become the next problem list.</p>
+      <div class="out"><b>Output:</b> the next round's priorities, in numbers</div>
+    </li>
+  </ol>
+
+  <h3 class="subh">A worked example: My Day cards</h3>
+  <p class="subp">How one request went through that path.</p>
+  <div class="example">
+    <div class="ex-row"><span class="ex-k">The ask</span><p>"I can't keep up with what each client needs." Agents worked from a reconnect list, admin tasks, wrap-up items and suggestions — four places, each with its own rows.</p></div>
+    <div class="ex-row"><span class="ex-k">What the data showed</span><p>The same fact often showed up <b>two or three times</b> across those lists, rows looked done while work was still open, and old tasks crowded out today's.</p></div>
+    <div class="ex-row"><span class="ex-k">What we scoped</span><p><b>One card per client</b>, one reason it's here today, every to-do drafted underneath and one Approve. Rules decide what's due; the model writes the reason and the drafts.</p></div>
+    <div class="ex-row"><span class="ex-k">What we left out</span><p>Sending anything without the agent's Approve, a model deciding who's due, and any list that ranks or scores agents.</p></div>
+    <div class="ex-row"><span class="ex-k">How it was built</span><p>A card builder in the backend over the existing records; a Flash model step for the "why now"; one GraphQL type for the card and the approve result; live push per agent; the React card on that type.</p></div>
+    <div class="ex-row"><span class="ex-k">Where it landed</span><p><b>~2,000 cards a day for ~50 agents</b>, 99.8% with an AI reason, at ~$0.0015 each.</p></div>
+  </div>
+  <div class="spec">
+    <div>
+      <h4>Every spec carries</h4>
+      <ul>
+        <li>The problem in numbers, with real examples</li>
+        <li>Who uses it, and at which moment of their day</li>
+        <li>The rules in plain language, each with a real case</li>
+        <li>The data model, events and API contracts</li>
+        <li>The switch, the rollout order and the way back</li>
+        <li>What will be measured in the first week</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Questions that cut scope</h4>
+      <ul>
+        <li>Can a rule decide this exactly? Then no model call.</li>
+        <li>Does the server already know it? Then don't ask the user.</li>
+        <li>Can the server drive the screen? Then no new UI.</li>
+        <li>Can it be tested on last month's real data? If not, it waits.</li>
+        <li>Does it help the agent, or only watch them? Only the first ships.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="subh">The platform</h3>
+  <p class="subp">Four layers every product shares: the channels clients reach us on, a backend that owns the data, a stateless AI service, and a live screen.</p>
+  <div class="arch" role="img" aria-label="System diagram: channels feed an event outbox in the CRM backend; a stateless AI service runs the orchestrator, specialist agents and background workflows through scoped gRPC tools; results return as action cards and chat over WebSockets; the Command Center observes every run.">
+    <svg viewBox="0 0 980 360" xmlns="http://www.w3.org/2000/svg">
+      <rect class="lane" x="0" y="0" width="980" height="360" rx="12"/>
+      <!-- channels -->
+      <text class="t-mono" x="24" y="30">CHANNELS</text>
+      <rect class="node" x="20" y="44" width="150" height="40" rx="8"/><text x="36" y="69" font-size="13">Aircall calls &amp; SMS</text>
+      <rect class="node" x="20" y="94" width="150" height="40" rx="8"/><text x="36" y="119" font-size="13">Gmail live sync</text>
+      <rect class="node" x="20" y="144" width="150" height="40" rx="8"/><text x="36" y="169" font-size="13">Calendar · Calendly</text>
+      <rect class="node" x="20" y="194" width="150" height="40" rx="8"/><text x="36" y="219" font-size="13">Agent actions</text>
+      <!-- backend -->
+      <text class="t-mono" x="214" y="30">CRM BACKEND · KOTLIN / SPRING</text>
+      <rect class="node" x="210" y="44" width="230" height="56" rx="8"/><text x="226" y="68" font-size="13" font-weight="600">Event outbox</text><text class="t-mono" x="226" y="88">fact + event in one transaction</text>
+      <rect class="node" x="210" y="110" width="230" height="56" rx="8"/><text x="226" y="134" font-size="13" font-weight="600">System of record</text><text class="t-mono" x="226" y="154">change history · as-of client file</text>
+      <rect class="node" x="210" y="176" width="230" height="56" rx="8"/><text x="226" y="200" font-size="13" font-weight="600">Scoped gRPC tool API</text><text class="t-mono" x="226" y="220">per agent, per role</text>
+      <!-- AI service -->
+      <text class="t-mono" x="484" y="30">AI SERVICE · PYTHON / VERTEX AI</text>
+      <rect class="node brain" x="480" y="44" width="250" height="56" rx="8"/><text x="496" y="68" font-size="13" font-weight="600">ARIA orchestrator</text><text class="t-mono" x="496" y="88">decompose · delegate · verify</text>
+      <rect class="node" x="480" y="110" width="120" height="56" rx="8"/><text x="492" y="134" font-size="12.5" font-weight="600">8 specialists</text><text class="t-mono" x="492" y="153">scoped tools</text>
+      <rect class="node" x="610" y="110" width="120" height="56" rx="8"/><text x="622" y="134" font-size="12.5" font-weight="600">9 workflows</text><text class="t-mono" x="622" y="153">event-driven</text>
+      <rect class="node" x="480" y="176" width="250" height="56" rx="8"/><text x="496" y="200" font-size="13" font-weight="600">Guardrails &amp; validators</text><text class="t-mono" x="496" y="220">ids from system · drop if ungrounded</text>
+      <!-- surface -->
+      <text class="t-mono" x="774" y="30">REALTIME SURFACE</text>
+      <rect class="node" x="770" y="44" width="190" height="56" rx="8"/><text x="786" y="68" font-size="13" font-weight="600">My Day action cards</text><text class="t-mono" x="786" y="88">approve · undo</text>
+      <rect class="node" x="770" y="110" width="190" height="56" rx="8"/><text x="786" y="134" font-size="13" font-weight="600">ARIA chat</text><text class="t-mono" x="786" y="154">blocks · confirm cards</text>
+      <rect class="node" x="770" y="176" width="190" height="56" rx="8"/><text x="786" y="200" font-size="13" font-weight="600">Medicare Buddy</text><text class="t-mono" x="786" y="220">consumer site</text>
+      <!-- ops -->
+      <rect class="node" x="210" y="270" width="750" height="64" rx="8"/>
+      <text x="226" y="296" font-size="13" font-weight="600">ARIA Command Center</text>
+      <text class="t-mono" x="226" y="318">traces every run · tokens &amp; cost · dependency health · on/off flags with park &amp; replay</text>
+      <!-- edges -->
+      <path class="edge" d="M170 64 H210"/><path class="edge" d="M170 114 H190 V72 H210"/><path class="edge" d="M170 164 H190"/><path class="edge" d="M170 214 H190 V72"/>
+      <path class="edge hot" d="M440 72 H480"/>
+      <path class="edge" d="M480 204 H440"/>
+      <path class="edge hot" d="M730 72 H770"/><path class="edge hot" d="M730 138 H770"/><path class="edge" d="M730 204 H770"/>
+      <path class="edge" d="M605 232 V270"/><path class="edge" d="M325 232 V270"/>
+    </svg>
+  </div>
+
+  <div class="layers">
+    <div class="layer">
+      <h4>Channels &amp; integrations</h4>
+      <p>Aircall calls and texts arrive by webhook, Gmail by push notification with send-as-the-agent, meetings from Google Calendar and Calendly. Each provider's payload becomes one internal event shape, so nothing downstream knows which vendor it came from.</p>
+      <div class="chips"><span class="chip">webhooks</span><span class="chip">Pub/Sub</span><span class="chip">OAuth</span></div>
+    </div>
+    <div class="layer">
+      <h4>System of record</h4>
+      <p>The CRM backend owns every client, call, message, task and status, with change history and an as-of view of the client file. A person, ARIA and every automation change data through the same services, so there is one set of rules and no back door.</p>
+      <div class="chips"><span class="chip">Kotlin · Spring Boot</span><span class="chip">PostgreSQL</span><span class="chip">Liquibase</span></div>
+    </div>
+    <div class="layer">
+      <h4>Event pipeline</h4>
+      <p>A fact and the event about it are written in the same transaction, then published to the bus. Consumers are idempotent, so a redelivery never does the work twice, and each workflow subscribes only to the events it acts on.</p>
+      <div class="chips"><span class="chip">outbox</span><span class="chip">RabbitMQ</span><span class="chip">idempotent consumers</span></div>
+    </div>
+    <div class="layer">
+      <h4>AI service</h4>
+      <p>A stateless Python service runs the orchestrator, the 8 specialists and the 9 background workflows on Vertex AI. It reads and writes CRM data only through scoped gRPC tools; structured outputs are checked before anything leaves it.</p>
+      <div class="chips"><span class="chip">Python</span><span class="chip">Gemini 2.5 Pro · Flash</span><span class="chip">gRPC</span><span class="chip">pgvector</span></div>
+    </div>
+    <div class="layer">
+      <h4>Realtime surface</h4>
+      <p>A change raises a debounced refresh for one agent; only that agent's cards rebuild and are pushed over GraphQL subscriptions. Chat replies are typed blocks the React app renders as tables, cards and confirm buttons.</p>
+      <div class="chips"><span class="chip">GraphQL subscriptions</span><span class="chip">WebSockets</span><span class="chip">React · TypeScript</span></div>
+    </div>
+    <div class="layer">
+      <h4>Platform &amp; access</h4>
+      <p>Containers on Kubernetes, promoted by GitOps, with features switched by config. Keycloak decides who sees what — an agent's own book, a manager's team — and the AI inherits the same scope as the person using it.</p>
+      <div class="chips"><span class="chip">GKE · Docker</span><span class="chip">ArgoCD</span><span class="chip">Keycloak OIDC</span></div>
+    </div>
+  </div>
+
+  <h3 class="subh">The life of one text message</h3>
+  <p class="subp">What happens between a client texting back and the agent's reply going out, across every layer above.</p>
+  <ol class="flow">
+    <li><span class="dot">1</span><div><h4>Webhook</h4><p>Aircall posts the inbound text. The backend matches the number to the client — or to every client in a household that shares it.</p></div></li>
+    <li><span class="dot">2</span><div><h4>One transaction</h4><p>The message and its AI trigger are saved together, so the AI's work is never lost even if the AI service is down at that moment.</p></div></li>
+    <li><span class="dot">3</span><div><h4>Live thread</h4><p>After commit, the text appears in any open conversation on screen through a subscription.</p></div></li>
+    <li><span class="dot">4</span><div><h4>AI reads it</h4><p>The text reader reads the whole thread, decides whether it needs a reply and drafts one in the agent's voice.</p></div></li>
+    <li><span class="dot">5</span><div><h4>Card rebuilt</h4><p>The verdict raises a refresh for that one agent; their card for this client is rebuilt with the draft ready.</p></div></li>
+    <li><span class="dot">6</span><div><h4>Pushed</h4><p>The new card reaches the agent's screen in seconds, with no poll and no refresh button.</p></div></li>
+    <li><span class="dot">7</span><div><h4>Approved</h4><p>The agent edits or keeps the draft and presses Approve; the step runs only if the client is still as the card showed them.</p></div></li>
+    <li><span class="dot">8</span><div><h4>Sent and traced</h4><p>The reply goes out from the agent's own number, and the run's tokens and cost show up in the Command Center.</p></div></li>
+  </ol>
+
+  <h3 class="subh">Design decisions</h3>
+  <p class="subp">The calls that shaped all of it, and what each one cost.</p>
+  <div class="grid">
+    <article class="card">
+      <h3>The model proposes; code decides</h3>
+      <p>Agents choose what to do. Deterministic services resolve the ids, check the rules and write the data.</p>
+      <p class="trade"><b>Trade-off:</b> more tool plumbing up front, in return no invented client and no rule broken by a prompt.</p>
+    </article>
+    <article class="card">
+      <h3>Rules decide what's due; AI writes the words</h3>
+      <p>Who needs attention today is SQL that can be tested and explained. The model writes the reason, the summary and the draft.</p>
+      <p class="trade"><b>Trade-off:</b> less "magic", in return every card can be explained line by line.</p>
+    </article>
+    <article class="card">
+      <h3>Events, not polling</h3>
+      <p>Screens update when something happens, not on a timer, so database load follows activity rather than the number of open tabs.</p>
+      <p class="trade"><b>Trade-off:</b> debounce and ordering had to be designed in, in return idle screens cost nothing.</p>
+    </article>
+    <article class="card">
+      <h3>Contracts before code</h3>
+      <p>GraphQL types, gRPC tool definitions and event payloads are settled first, so the backend, the AI and the screen can be built side by side.</p>
+      <p class="trade"><b>Trade-off:</b> a slower first day, in return no rework when the pieces meet.</p>
+    </article>
+    <article class="card">
+      <h3>One write path for everyone</h3>
+      <p>A person, ARIA and every automation change a record through the same service with the same rules and history.</p>
+      <p class="trade"><b>Trade-off:</b> the AI waits on backend APIs, in return there is no back door into the data.</p>
+    </article>
+    <article class="card">
+      <h3>Switches in code, not in the platform</h3>
+      <p>Every behavior ships behind a switch whose default lives in the application's config; the deploy pipeline only promotes images.</p>
+      <p class="trade"><b>Trade-off:</b> discipline in every change, in return a rollback is a config change.</p>
+    </article>
+  </div>
+
+  <div style="margin-top:2.2rem">
+    <p class="tag" style="--track: var(--ink-3)">Stack</p>
+    <div class="stack">
+      <span>Python</span><span>FastAPI</span><span>Kotlin</span><span>Spring Boot</span><span>TypeScript</span><span>React</span><span>Gemini 2.5 Pro / Flash</span><span>Vertex AI</span><span>function calling</span><span>RAG · pgvector</span><span>PostgreSQL</span><span>gRPC</span><span>GraphQL</span><span>REST</span><span>WebSockets</span><span>RabbitMQ</span><span>GCP · GKE · Pub/Sub</span><span>Keycloak OIDC</span><span>Docker · Kubernetes · ArgoCD</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUALITY ================= -->
+<section class="sec" id="quality" style="--track: var(--ok)">
+  <div class="sec-head">
+    <div>
+      <p class="tag">Engineering quality</p>
+      <h2>Why it holds up in production</h2>
+    </div>
+    <p class="sec-intro">An agent demo is easy; a fleet that a sales team trusts all day is not. These are the habits that make the difference.</p>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3>Evaluated before trusted</h3>
+      <p>New AI decisions run in <b>shadow mode</b> against what people actually did; prompts are versioned with golden fixtures; live outputs are sampled, every error classified and traced to its root cause before the next change.</p>
+      <div class="chips"><span class="chip">evals</span><span class="chip">shadow mode</span><span class="chip">error analysis</span></div>
+    </article>
+    <article class="card">
+      <h3>Fast and cheap enough to run all day</h3>
+      <p>Separate interactive and batch model lanes with backoff cut day-plan generation from <b>9.5 to ~2.5 minutes</b>; per-card AI context runs at <b>~$0.0015</b>; repeat requests are de-duplicated.</p>
+      <div class="chips"><span class="chip">latency</span><span class="chip">cost</span><span class="chip">capacity planning</span></div>
+    </article>
+    <article class="card">
+      <h3>Nothing silently lost</h3>
+      <p>Every call, text, email and note is tracked to an outcome with a reason; a reconciler and a 15-minute catch-up re-run anything missed; advisory locks stop double-fired nightly jobs; invalid model output is dropped at the edge, never crashing a consumer.</p>
+      <div class="chips"><span class="chip">outbox</span><span class="chip">idempotency</span><span class="chip">locks</span></div>
+    </article>
+    <article class="card">
+      <h3>Debugged from first principles</h3>
+      <p>Production issues traced to the root from raw events, logs and the data itself — not patched at the symptom — then fixed, and guarded with a test or a check so the same kind of failure can't come back.</p>
+      <div class="chips"><span class="chip">Cloud Logging</span><span class="chip">incident response</span></div>
+    </article>
+    <article class="card">
+      <h3>People stay in control</h3>
+      <p>Automatic only where the data is certain; everything else is a one-tap suggestion with the evidence beside it. Writes are confirmed, sends are held a few seconds with Undo, and agents are assisted, never policed.</p>
+      <div class="chips"><span class="chip">human-in-the-loop</span><span class="chip">Undo</span></div>
+    </article>
+    <article class="card">
+      <h3>Shipped with the users, not at them</h3>
+      <p>Requirements came from data studies and leadership reviews, and every release was followed by production audits and agent feedback.</p>
+      <div class="chips"><span class="chip">discovery</span><span class="chip">specs</span><span class="chip">feedback</span></div>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>Ashish Chakrala</b> · Full Stack &amp; Applied AI Engineer</span>
+    <span><a href="mailto:cvnnashish@gmail.com">cvnnashish@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    // ---------- Tabs follow the scroll; edges fade only when the tabs overflow ----------
+    var tabs = document.querySelector('.tabs');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.tabs a'));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    function edges() {
+      if (!tabs) return;
+      var over = tabs.scrollWidth > tabs.clientWidth + 1;
+      tabs.classList.toggle('fade-l', over && tabs.scrollLeft > 4);
+      tabs.classList.toggle('fade-r', over && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4);
+    }
+    function mark(id) {
+      links.forEach(function (a) { a.removeAttribute('aria-current'); });
+      var a = byId[id];
+      if (!a) return;
+      a.setAttribute('aria-current', 'true');
+      if (tabs && tabs.scrollWidth > tabs.clientWidth + 1) {
+        var left = a.offsetLeft - tabs.offsetLeft - tabs.clientWidth / 2 + a.clientWidth / 2;
+        tabs.scrollTo({ left: left, behavior: 'smooth' });
+      }
+    }
+    if (tabs) { tabs.addEventListener('scroll', edges, { passive: true }); window.addEventListener('resize', edges); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    }
+    mark('top');
+    edges();
+  })();
+
+  (function () {
+    // ---------- Command Center demo (illustrative data) ----------
+    var cc = document.getElementById('cc');
+    if (!cc) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function svg(tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+    function fmt(n) { return n.toLocaleString('en-US'); }
+    function money(n) { return '$' + n.toFixed(2); }
+    function setText(id, text) { var e = document.getElementById(id); if (e) e.textContent = text; }
+
+    // Runs per hour, oldest first (10 AM yesterday to now): the workday, then the nightly day-plan batch.
+    var runs = [820, 900, 860, 880, 910, 870, 780, 620, 380, 210, 140, 90, 60, 50, 40, 320, 610, 280, 60, 50, 120, 380, 690, 512];
+    var faults = [6, 5, 4, 7, 5, 4, 3, 4, 2, 1, 1, 0, 0, 0, 0, 3, 5, 2, 0, 0, 1, 3, 4, 3];
+    var series = {
+      runs: runs,
+      faults: faults,
+      cost: runs.map(function (v, i) { return i >= 15 && i <= 17 ? v * 1.7 : v; }),
+      latency: [6.8, 7.1, 7.6, 7.2, 8.1, 7.9, 7.4, 6.9, 6.2, 5.9, 5.8, 5.6, 5.5, 5.4, 5.5, 9.8, 10.4, 8.6, 5.6, 5.5, 6.1, 7.0, 7.5, 7.8],
+      cpu: [42, 48, 46, 47, 51, 49, 44, 38, 29, 22, 19, 17, 15, 15, 14, 36, 58, 33, 15, 14, 21, 32, 41, 44]
+    };
+    var agents = [
+      { n: 'aria', d: 'Orchestrator · plans, delegates, verifies', s: 'active', calls: 4212, err: 9, cost: 31.40, m: 'pro', sp: [3, 5, 6, 6, 7, 6, 5, 3, 2, 1, 1, 2, 4, 6, 7] },
+      { n: 'client_search', d: 'Find, filter and count clients', s: 'active', calls: 1846, err: 0, cost: 0.92, m: 'flash', sp: [2, 4, 5, 4, 6, 5, 4, 2, 1, 1, 1, 2, 3, 5, 5] },
+      { n: 'client_record', d: 'Full record · confirmed writes', s: 'active', calls: 1204, err: 1, cost: 0.61, m: 'flash', sp: [1, 3, 4, 4, 5, 4, 3, 2, 1, 0, 1, 1, 3, 4, 4] },
+      { n: 'call', d: 'Calls, transcripts, summaries', s: 'active', calls: 988, err: 0, cost: 1.84, m: 'flash', sp: [2, 3, 3, 4, 4, 3, 3, 2, 1, 1, 1, 1, 2, 3, 4] },
+      { n: 'calendar', d: 'Availability, events, invites', s: 'active', calls: 642, err: 0, cost: 0.33, m: 'flash', sp: [1, 2, 3, 2, 3, 3, 2, 1, 0, 0, 0, 1, 2, 3, 2] },
+      { n: 'notes', d: 'Notes timeline · confirmed notes', s: 'idle', calls: 214, err: 0, cost: 0.11, m: 'flash', sp: [1, 1, 2, 1, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0] },
+      { n: 'buddy', d: 'Plan search · Medicare answers', s: 'degraded', calls: 377, err: 6, cost: 2.06, m: 'flash', sp: [2, 2, 3, 3, 2, 3, 2, 1, 1, 0, 0, 1, 2, 1, 1] },
+      { n: 'ai_prep', d: 'Pre-call briefs', s: 'active', calls: 516, err: 0, cost: 3.12, m: 'pro', sp: [1, 2, 3, 3, 3, 2, 2, 1, 0, 0, 0, 1, 2, 3, 3] },
+      { n: 'best_use', d: "Today's plan for every agent", s: 'idle', calls: 81, err: 0, cost: 1.42, m: 'pro', sp: [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 9, 3, 0, 0, 0] }
+    ];
+    var background = { n: 'workflows ×9', cost: 6.20, m: 'flash' };
+
+    function spark(el, data) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+      var max = Math.max.apply(null, data), min = Math.min.apply(null, data), span = (max - min) || 1;
+      var pts = data.map(function (v, i) { return (i / (data.length - 1) * 100).toFixed(2) + ',' + (27 - (v - min) / span * 23).toFixed(2); });
+      svg('polygon', { points: '0,30 ' + pts.join(' ') + ' 100,30', fill: 'currentColor', 'fill-opacity': '0.13' }, el);
+      svg('polyline', { points: pts.join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, el);
+    }
+
+    var tp = document.getElementById('cc-tp');
+    function drawThroughput() {
+      while (tp.firstChild) tp.removeChild(tp.firstChild);
+      var max = 1200;
+      [100 / 3, 200 / 3].forEach(function (y) { svg('line', { x1: 0, x2: 240, y1: y.toFixed(2), y2: y.toFixed(2), 'class': 'grid-l', 'vector-effect': 'non-scaling-stroke' }, tp); });
+      svg('line', { x1: 0, x2: 240, y1: 100, y2: 100, 'class': 'axis', 'vector-effect': 'non-scaling-stroke' }, tp);
+      runs.forEach(function (v, i) {
+        var okH = (v - faults[i]) / max * 100;
+        var fH = faults[i] ? Math.max(faults[i] / max * 100, 1.4) : 0;
+        var x = i * 10 + 1.5;
+        svg('rect', { x: x, y: (100 - okH).toFixed(2), width: 7, height: okH.toFixed(2), 'class': 'okb' + (i === runs.length - 1 ? ' now' : '') }, tp);
+        if (fH) svg('rect', { x: x, y: (100 - okH - fH).toFixed(2), width: 7, height: fH.toFixed(2), 'class': 'badb' }, tp);
+      });
+    }
+
+    function totals() {
+      var total = sum(runs), bad = sum(faults);
+      setText('cc-runs', fmt(total));
+      setText('cc-tp-total', fmt(total) + ' runs · ' + fmt(bad) + ' faulted');
+      setText('cc-err', (bad / total * 100).toFixed(1) + '%');
+      setText('cc-err-s', fmt(bad) + ' faulted · mostly theirs-side');
+    }
+
+    function bars(id, rows, max) {
+      var host = document.getElementById(id);
+      host.innerHTML = rows.map(function (r) {
+        var w = Math.max(r.cost / max * 100, 1.5).toFixed(1);
+        return '<div class="cc-bar"><code>' + r.n + '</code><span class="t"><i class="' + (r.m === 'pro' ? 'pro' : '') + '" style="width:' + w + '%"></i></span><b>' + money(r.cost) + '</b></div>';
+      }).join('');
+    }
+
+    // Costs: models and agents from the same rows, so the totals agree.
+    var all = agents.concat([background]);
+    var pro = sum(all.filter(function (a) { return a.m === 'pro'; }).map(function (a) { return a.cost; }));
+    var flash = sum(all.filter(function (a) { return a.m !== 'pro'; }).map(function (a) { return a.cost; }));
+    setText('cc-cost', money(pro + flash));
+    bars('cc-models', [{ n: 'gemini-2.5-pro', cost: pro, m: 'pro' }, { n: 'gemini-2.5-flash', cost: flash, m: 'flash' }], pro + flash);
+    var byCost = all.slice().sort(function (a, b) { return b.cost - a.cost; }).slice(0, 6);
+    bars('cc-agents-cost', byCost, byCost[0].cost);
+
+    // Fleet tiles.
+    document.getElementById('cc-fleet').innerHTML = agents.map(function (a, i) {
+      return '<div class="cc-agent"><div class="nm"><span>' + a.n + '</span><span class="st ' + a.s + '">' + a.s + '</span></div>' +
+        '<div class="d">' + a.d + '</div>' +
+        '<svg viewBox="0 0 100 30" preserveAspectRatio="none" class="' + (a.s === 'degraded' ? 'sp-bad' : 'sp-teal') + '" data-agent="' + i + '"></svg>' +
+        '<div class="m"><span>Calls<b>' + fmt(a.calls) + '</b></span><span>Errors<b class="' + (a.err ? 'e' : '') + '">' + a.err + '</b></span><span>Cost<b>' + money(a.cost) + '</b></span></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(cc.querySelectorAll('[data-agent]'), function (el) { spark(el, agents[+el.getAttribute('data-agent')].sp); });
+    Array.prototype.forEach.call(cc.querySelectorAll('[data-spark]'), function (el) { spark(el, series[el.getAttribute('data-spark')]); });
+
+    // Recent runs: a new one lands every few seconds.
+    var pool = [
+      { wf: 'card_context', what: 'action card · why now', st: 'ok', dur: '6.4 s', tok: '3.2K', cost: '$0.0015' },
+      { wf: 'aria', what: 'chat turn · 4 agents', st: 'ok', dur: '9.8 s', tok: '21.6K', cost: '$0.034' },
+      { wf: 'text_reader', what: 'inbound text · reply drafted', st: 'ok', dur: '4.7 s', tok: '2.9K', cost: '$0.0012' },
+      { wf: 'post_call', what: 'status + next contact proposed', st: 'ok', dur: '7.2 s', tok: '9.4K', cost: '$0.0031' },
+      { wf: 'task_verifier', what: 'email checked · task closed', st: 'ok', dur: '3.9 s', tok: '2.2K', cost: '$0.0009' },
+      { wf: 'buddy', what: 'plan question · upstream 503 (theirs)', st: 'faulted', dur: '30.0 s', tok: '—', cost: '—' },
+      { wf: 'email_reader', what: 'inbound email · no reply needed', st: 'ok', dur: '3.1 s', tok: '1.8K', cost: '$0.0008' },
+      { wf: 'ai_prep', what: 'pre-call brief · 6 transcripts', st: 'ok', dur: '12.6 s', tok: '38.1K', cost: '$0.061' },
+      { wf: 'card_context', what: 'action card · why now', st: 'ok', dur: '5.8 s', tok: '2.7K', cost: '$0.0013' },
+      { wf: 'client_search', what: 'query · turning 65, no contact 14 d', st: 'ok', dur: '1.9 s', tok: '4.1K', cost: '$0.0016' }
+    ];
+    var body = document.getElementById('cc-runs-body');
+    function clock(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' }); }
+    function row(r, d, fresh) {
+      var tr = document.createElement('tr');
+      if (fresh && !reduce) tr.className = 'fresh';
+      tr.innerHTML = '<td class="num">' + clock(d) + '</td><td><code>' + r.wf + '</code><small>' + r.what + '</small></td>' +
+        '<td><span class="st ' + (r.st === 'ok' ? 'active' : 'faulted') + '">' + r.st + '</span></td>' +
+        '<td class="num">' + r.dur + '</td><td class="num">' + r.tok + '</td><td class="num">' + r.cost + '</td>';
+      return tr;
+    }
+    var start = Date.now();
+    for (var i = 0; i < 5; i++) body.appendChild(row(pool[i], new Date(start - (i * 6 + 2) * 1000), false));
+    var next = 5;
+
+    drawThroughput();
+    totals();
+    setText('cc-clock', clock(new Date()));
+    setInterval(function () { setText('cc-clock', clock(new Date())); }, 1000);
+    setInterval(function () {
+      var r = pool[next % pool.length];
+      next += 1;
+      body.insertBefore(row(r, new Date(), true), body.firstChild);
+      while (body.children.length > 5) body.removeChild(body.lastChild);
+      runs[runs.length - 1] += 1;
+      if (r.st !== 'ok') faults[faults.length - 1] += 1;
+      drawThroughput();
+      totals();
+    }, 3600);
+  })();
+</script>
+</body>
+</html>
